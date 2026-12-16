@@ -2,6 +2,8 @@
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+import math
 from sensor_msgs.msg import LaserScan, Image
 from geometry_msgs.msg import Twist
 from cv_bridge import CvBridge
@@ -22,13 +24,13 @@ class IrrigationBot(Node):
             LaserScan,
             'scan',
             self.laser_callback,
-            10)
+            qos_profile_sensor_data)
         
         self.image_sub = self.create_subscription(
             Image,
             'image',
             self.image_callback,
-            10)
+            qos_profile_sensor_data)
         
         # Initialize variables
         self.cv_bridge = CvBridge()
@@ -46,9 +48,13 @@ class IrrigationBot(Node):
     def laser_callback(self, msg):
         """Process LiDAR data for obstacle detection"""
         # Check if there are obstacles within minimum safe distance
-        # We'll focus on the front 180 degrees of the scan
-        front_ranges = msg.ranges[0:60] + msg.ranges[300:359]
-        if min(front_ranges) < self.min_safe_distance:
+        # The simulated scanner starts at -pi. Select a forward-facing arc by angle.
+        front_ranges = [
+            r for i, r in enumerate(msg.ranges)
+            if abs(msg.angle_min + i * msg.angle_increment) <= math.pi / 3
+            and msg.range_min <= r <= msg.range_max
+        ]
+        if min(front_ranges, default=math.inf) < self.min_safe_distance:
             self.obstacle_detected = True
             self.get_logger().info('Obstacle detected!')
         else:

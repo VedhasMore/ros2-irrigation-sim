@@ -1,0 +1,7 @@
+# Generated ROS 2 workspace files
+/build/
+/install/
+/log/
+__pycache__/
+*.py[cod]
+.vscode/

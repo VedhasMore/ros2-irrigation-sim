@@ -1,7 +1,7 @@
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, ExecuteProcess
+from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import Command
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 import os
@@ -11,7 +11,7 @@ def generate_launch_description():
     pkg_share = FindPackageShare(package='irrigation_bot').find('irrigation_bot')
     
     # Set paths for URDF and world files
-    urdf_file = os.path.join(pkg_share, 'urdf', 'irrigation_bot.urdf')
+    urdf_file = os.path.join(pkg_share, 'urdf', 'irrigation_bot_clean.urdf')
     world_file = os.path.join(pkg_share, 'worlds', 'irrigation_world.sdf')
     
     # Robot state publisher node
@@ -33,7 +33,7 @@ def generate_launch_description():
     spawn_entity = Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
-        arguments=['-entity', 'irrigation_bot', '-topic', 'robot_description'],
+        arguments=['-entity', 'irrigation_bot', '-topic', 'robot_description', '-z', '0.16'],
         output='screen'
     )
     
@@ -52,6 +52,7 @@ def generate_launch_description():
         package='irrigation_bot',
         executable='irrigation_bot',
         name='irrigation_bot',
+        remappings=[('image', '/irrigation_bot/image'), ('scan', '/irrigation_bot/scan')],
         output='screen'
     )
     

@@ -151,8 +151,13 @@
   <!-- Gazebo Plugins -->
   <gazebo>
     <plugin name="differential_drive_controller" filename="libgazebo_ros_diff_drive.so">
-      <left_joint>front_left_wheel_joint rear_left_wheel_joint</left_joint>
-      <right_joint>front_right_wheel_joint rear_right_wheel_joint</right_joint>
+      <num_wheel_pairs>2</num_wheel_pairs>
+      <left_joint>front_left_wheel_joint</left_joint>
+      <right_joint>front_right_wheel_joint</right_joint>
+      <left_joint>rear_left_wheel_joint</left_joint>
+      <right_joint>rear_right_wheel_joint</right_joint>
+      <wheel_separation>0.3</wheel_separation>
+      <wheel_diameter>0.1</wheel_diameter>
       <wheel_separation>0.3</wheel_separation>
       <wheel_diameter>0.1</wheel_diameter>
       <max_wheel_torque>20</max_wheel_torque>
@@ -192,7 +197,7 @@
       <plugin name="lidar_controller" filename="libgazebo_ros_ray_sensor.so">
         <ros>
           <namespace>/irrigation_bot</namespace>
-          <remapping>~/out:=scan</remapping>
+          <remapping>~/out:=/irrigation_bot/scan</remapping>
         </ros>
         <output_type>sensor_msgs/LaserScan</output_type>
         <frame_name>lidar_link</frame_name>
@@ -213,7 +218,7 @@
       <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
         <ros>
           <namespace>/irrigation_bot</namespace>
-          <remapping>image_raw:=image</remapping>
+          <remapping>image_raw:=/irrigation_bot/image</remapping>
           <remapping>camera_info:=camera_info</remapping>
         </ros>
         <frame_name>camera_link</frame_name>
